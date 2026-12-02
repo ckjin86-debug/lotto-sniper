@@ -49,7 +49,10 @@
   const fmtKrw = (v) => {
     if (!v) return '0원';
     if (v >= 100000000) return (v / 100000000).toFixed(2) + '억원';
-    if (v >= 10000) return Math.round(v / 10000).toLocaleString() + '만원';
+    if (v >= 10000) {
+      const man = v / 10000;
+      return (Number.isInteger(man) ? man.toLocaleString() : man.toFixed(1)) + '만원';
+    }
     return v.toLocaleString() + '원';
   };
   const pad2 = (n) => String(n).padStart(2, '0');

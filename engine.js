@@ -1641,18 +1641,18 @@
         st.prize += prizeSum;
         st.cost += games.length * 1000;
         st.rows.push({
-          round: drawArr[t].round, date: drawArr[t].date, bestMatch: best,
+          round: t + 1, date: drawArr[t].date, bestMatch: best,
           rank: best === 6 ? 1 : (best === 5 ? (bestGames.some((g) => g.indexOf(bonus) >= 0) ? 2 : 3) : (best === 4 ? 4 : (best === 3 ? 5 : 0))),
           prize: prizeSum, games: bestGames.slice(0, 1), winning: drawArr[t].numbers, bonus,
         });
       });
       cursor++;
-      return { done: cursor >= W, progress: cursor / W, round: drawArr[t].round };
+      return { done: cursor >= W, progress: cursor / W, round: t + 1 };
     }
 
     function result() {
       return {
-        fromRound: drawArr[startIdx].round, toRound: drawArr[n - 1].round, rounds: W, numGames,
+        fromRound: startIdx + 1, toRound: n, rounds: W, numGames,
         strategies: strategies.map((s, i) => {
           const st = state[i];
           return {
@@ -1671,7 +1671,7 @@
       };
     }
 
-    return { step, result, totalRounds: W, fromRound: drawArr[startIdx].round, toRound: drawArr[n - 1].round };
+    return { step, result, totalRounds: W, fromRound: startIdx + 1, toRound: n };
   }
 
   /* ------------------------------------------------------- 역대 1등 분포 프로필 */

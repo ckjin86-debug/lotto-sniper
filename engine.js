@@ -1704,11 +1704,11 @@
     const p = historicalProfile(draws);
     return {
       preset: 'history90',
-      sum_min: p.sum_p05, sum_max: p.sum_p95, ac_min: Math.max(1, p.ac_p05),
-      exclude_extreme_oe: true, exclude_extreme_lh: true,
+      sum_min: p.sum_p05, sum_max: p.sum_p95, ac_min: Math.max(1, Math.min(4, p.ac_p05)),
+      exclude_extreme_oe: false, exclude_extreme_lh: false,
       max_consec_pairs: Math.max(1, p.consec_p95), max_same_ending: Math.max(3, p.endmax_p95),
-      max_empty_zones: Math.max(2, p.empty_p95), exclude_split3_empty: false,
-      max_same_palace: 4, exclude_hist_5plus: false,
+      max_empty_zones: Math.max(3, p.empty_p95), exclude_split3_empty: false,
+      max_same_palace: 6, exclude_hist_5plus: false,
     };
   }
 

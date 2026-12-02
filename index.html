@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1020" />
 <title>로또 1등 스나이퍼 — 16대 분석 · 5게임 최적화</title>
 <meta name="description" content="동행복권 역대 1~1252회 당첨번호를 내장한 정적 로또 분석기. 16대 분석법, 5게임 직교 최적화, 전략 비교 백테스트." />
-<link rel="stylesheet" href="style.css?v=20261203b" />
+<link rel="stylesheet" href="style.css?v=20261203c" />
 </head>
 <body>
 
@@ -76,7 +76,7 @@
       <div class="card-title mt"><span>3 · 필터 프리셋</span></div>
       <div class="chips" id="filterPresets">
         <button class="chip-btn" data-preset="balanced">기본 균형</button>
-        <button class="chip-btn" data-preset="history90">역대 1등 90% 구간</button>
+        <button class="chip-btn" data-preset="history90">역대 1등 분포 구간</button>
         <button class="chip-btn" data-preset="open">필터 최소 (1등 확률 보존)</button>
       </div>
       <div class="hint" id="filterHint">기본값: 합계 95~180 · AC≥6 · 극단 홀짝/고저 제외 · 역대 5개 일치 제외</div>
@@ -228,7 +228,7 @@
     </div>
     <div class="chips">
       <button class="chip-btn" data-preset="balanced">기본 균형</button>
-      <button class="chip-btn" data-preset="history90">역대 1등 90% 구간</button>
+      <button class="chip-btn" data-preset="history90">역대 1등 분포 구간</button>
       <button class="chip-btn" data-preset="open">필터 최소</button>
       <button class="chip-btn" id="btnRunFilterBt">⚡ 백테스팅 실행</button>
     </div>
@@ -344,8 +344,8 @@
   </div>
 </div>
 
-<script src="data.js?v=20261203b"></script>
-<script src="engine.js?v=20261203b"></script>
-<script src="app.js?v=20261203b"></script>
+<script src="data.js?v=20261203c"></script>
+<script src="engine.js?v=20261203c"></script>
+<script src="app.js?v=20261203c"></script>
 </body>
 </html>

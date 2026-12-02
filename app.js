@@ -721,6 +721,7 @@
         <div class="kpi"><div class="kpi-label">1등 밀도 배수</div><div class="kpi-val">${r.density_lift}x</div><div class="kpi-sub">생존율 ÷ 통과율</div></div>
         <div class="kpi"><div class="kpi-label">1등 확률 영향</div><div class="kpi-val" style="font-size:15px">없음</div><div class="kpi-sub">서로 다른 5게임이면 항상 5/8,145,060</div></div>
       </div>
+      <div class="hint">${r.density_lift >= 1.05 ? '✅ 이 필터는 역대 1등을 공간 축소 비율보다 더 많이 통과시킵니다(1등 밀도 ' + r.density_lift + 'x).' : r.density_lift >= 0.98 ? '➖ 이 필터는 1등 밀도가 거의 중립입니다(' + r.density_lift + 'x). 공간만 줄고 1등 포착은 그대로입니다.' : '⚠️ 이 필터는 역대 1등을 공간 축소 비율보다 더 많이 탈락시킵니다(1등 밀도 ' + r.density_lift + 'x). 소액 등수는 늘 수 있지만 1등 조합을 걸러낼 위험이 큽니다.'}</div>
       <div class="hint">역대 1등 평균: 합계 ${prof.sum_p50} (5~95% ${prof.sum_p05}~${prof.sum_p95}) · AC ${prof.ac_p50} (5%컷 ${prof.ac_p05}) · 홀수 ${prof.odd_min}~${prof.odd_max}개 · 연번 95%컷 ${prof.consec_p95}쌍.</div>
       <div class="hint">탈락 사유: 합계 ${r.failed_reasons.sum} · AC ${r.failed_reasons.ac} · 홀짝 ${r.failed_reasons.oe} · 고저 ${r.failed_reasons.lh} · 연번 ${r.failed_reasons.consec} · 동끝수 ${r.failed_reasons.ending} · 멸구간 ${r.failed_reasons.empty_zone}</div>`;
   }
@@ -772,6 +773,7 @@
           <div class="kpi"><div class="kpi-label">최적 가중치 성적</div><div class="kpi-val" style="font-size:15px">6/6 ${d.optimized_perf.hit6} · 5+ ${d.optimized_perf.hit6_5}</div><div class="kpi-sub">평균 ${d.optimized_perf.avg_hits} (리프트 ${d.optimized_perf.lift}x)</div></div>
         </div>
         <div class="row-gap"><button class="btn btn-sm btn-green" id="btnApplyOpt">✅ 생성기에 적용</button></div>
+        <div class="hint">⚠️ 최적 가중치는 <b>같은 구간을 보고 고르기 때문에</b> 성적이 실제보다 좋게 나옵니다(과최적화). 위 ‘기본 균형 가중치’ 성적과 함께 비교하세요.</div>
         <div class="table-wrap short" style="margin-top:10px"><table class="bt-table">
           <thead><tr><th>#</th><th style="text-align:left">분석법</th><th>6/6</th><th>5+</th><th>4+</th><th>평균</th><th>리프트</th><th>가중치</th></tr></thead>
           <tbody>${rows}</tbody></table></div>`;
@@ -843,6 +845,7 @@
     }
     prog.querySelector('i').style.width = '100%';
     prog.querySelector('span').textContent = '완료';
+    setTimeout(() => prog.classList.add('hide'), 700);
     btn.disabled = false;
     const r = bt.result();
     renderBtResult(r);

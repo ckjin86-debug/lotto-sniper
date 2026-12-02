@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1020" />
+<title>로또 1등 스나이퍼 — 16대 분석 · 5게임 최적화</title>
+<meta name="description" content="동행복권 역대 1~1252회 당첨번호를 내장한 정적 로또 분석기. 16대 분석법, 5게임 직교 최적화, 전략 비교 백테스트." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="splash" class="splash">
+  <div class="splash-logo">6</div>
+  <div class="splash-title">LOTTO 1ST SNIPER</div>
+  <div class="splash-sub" id="splashMsg">역대 1,252회 데이터 분석 엔진 준비 중…</div>
+  <div class="splash-bar"><i></i></div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">6</div>
+    <div class="brand-txt">
+      <h1>LOTTO 1ST SNIPER</h1>
+      <span id="brandSub">정적 분석 엔진 · 서버 대기 0초</span>
+    </div>
+  </div>
+  <div class="latest" id="latestBanner"></div>
+  <div class="top-actions">
+    <span class="chip chip-live" id="loadChip">● 준비 중</span>
+  </div>
+</header>
+
+<nav class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" data-tab="tab-gen"><span>🎯</span>5게임 생성</button>
+  <button class="nav-tab" data-tab="tab-analysis"><span>📊</span>종합 분석</button>
+  <button class="nav-tab" data-tab="tab-backtest"><span>🧪</span>백테스트</button>
+  <button class="nav-tab" data-tab="tab-tickets"><span>🗂️</span>내 기록</button>
+  <button class="nav-tab" data-tab="tab-history"><span>📜</span>역대 회차</button>
+</nav>
+
+<main class="container">
+
+<!-- ============================ TAB 1 : 생성 ============================ -->
+<section id="tab-gen" class="tab-panel active">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-kicker">이번 주 목표</div>
+      <div class="hero-round" id="heroRound">—</div>
+      <div class="hero-draw" id="heroCountdown">추첨까지 계산 중…</div>
+      <div class="hero-balls" id="heroBalls"></div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-stat"><b id="heroGames">5</b><span>게임</span></div>
+      <div class="hero-stat"><b id="heroOdds">1/1,629,012</b><span>1등 확률</span></div>
+      <div class="hero-stat"><b id="heroCost">5,000원</b><span>구매 금액</span></div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <!-- 전략 -->
+    <div class="card">
+      <div class="card-title"><span>1 · 전략 선택</span><span class="badge badge-gold">5,000원 기준</span></div>
+      <div class="strategy-list" id="strategyList"></div>
+
+      <div class="card-title mt"><span>2 · 고정수 / 제외수</span>
+        <div class="seg" id="pickModeSeg">
+          <button class="seg-btn active" data-mode="fixed">고정수</button>
+          <button class="seg-btn" data-mode="excluded">제외수</button>
+          <button class="seg-btn" data-mode="clear">초기화</button>
+        </div>
+      </div>
+      <div class="picker" id="pickerGrid"></div>
+      <div class="picked" id="pickedSummary">고정수 없음 · 제외수 없음</div>
+
+      <div class="card-title mt"><span>3 · 필터 프리셋</span></div>
+      <div class="chips" id="filterPresets">
+        <button class="chip-btn" data-preset="balanced">기본 균형</button>
+        <button class="chip-btn" data-preset="history90">역대 1등 90% 구간</button>
+        <button class="chip-btn" data-preset="open">필터 최소 (1등 확률 보존)</button>
+      </div>
+      <div class="hint" id="filterHint">기본값: 합계 95~180 · AC≥6 · 극단 홀짝/고저 제외 · 역대 5개 일치 제외</div>
+
+      <details class="fold">
+        <summary>4 · 16대 분석법 가중치 믹서</summary>
+        <div id="weightSliders" class="weights"></div>
+        <div class="chips mt-s">
+          <button class="chip-btn" id="btnQuickOpt">⚡ 최근 50회 최적 자동배치</button>
+          <button class="chip-btn" data-preset-w="default">기본값</button>
+          <button class="chip-btn" data-preset-w="hot">핫/추세</button>
+          <button class="chip-btn" data-preset-w="overdue">미출현/회귀</button>
+          <button class="chip-btn" data-preset-w="ml">마르코프+ML</button>
+        </div>
+      </details>
+
+      <div class="gen-row">
+        <label>게임 수</label>
+        <input type="number" id="genNumGames" value="5" min="1" max="20" inputmode="numeric" />
+        <span class="cost" id="genCostLabel">= 5,000원</span>
+      </div>
+      <button class="btn btn-gold btn-block" id="btnGenerate">🚀 5게임 생성</button>
+    </div>
+
+    <!-- 결과 -->
+    <div class="card" id="resultCard">
+      <div class="card-title">
+        <span>생성 결과</span>
+        <div class="row-gap">
+          <button class="btn btn-sm" id="btnCopyAll">📋 전체 복사</button>
+          <button class="btn btn-sm" id="btnShare">공유</button>
+        </div>
+      </div>
+      <div id="portfolioSummary" class="summary-empty">왼쪽에서 전략을 고르고 <b>5게임 생성</b>을 누르면 16대 분석법 앙상블 + 구조 필터 + 직교 최적화로 조합이 만들어집니다.</div>
+      <div id="generatedGamesList"></div>
+      <div id="oddsPanel"></div>
+      <div class="save-row">
+        <button class="btn btn-green btn-block" id="btnSaveTicket" disabled>💾 이번 주 구매 기록 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card note-card">
+    <div class="card-title"><span>🧠 1등 확률에 대한 사실 정리</span></div>
+    <div class="note-body">
+      <p><b>1등 확률은 번호 선택이 아니라 ‘서로 다른 티켓 수’가 결정합니다.</b> 45개 중 6개 조합은 8,145,060가지이고, 서로 다른 5게임을 사면 확률은 정확히 5/8,145,060 = <b>1/1,629,012</b>입니다. 어떤 분석법으로 번호를 골라도 이 값은 변하지 않습니다.</p>
+      <p>그래서 이 앱의 16대 분석법·구조 필터는 <b>1등 확률을 높이는 장치가 아니라</b>, ① 과거 1등이 실제로 나온 구조(합계·AC·홀짝·구간·끝수·연번)에서 크게 벗어난 조합을 쳐내고, ② 5게임이 같은 번호에 몰리지 않게 분산하며, ③ 당첨 시 동반 수령인이 적은 조합을 고르는 장치입니다. 확률을 실제로 올리는 유일한 방법은 <b>중복 없는 게임 수를 늘리는 것</b>입니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TAB 2 : 분석 ============================ -->
+<section id="tab-analysis" class="tab-panel">
+  <div class="kpis" id="analysisKpis"></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">
+        <span>번호별 분석 점수</span>
+        <select id="chartMetricSelect" class="sel"></select>
+      </div>
+      <div class="chart-box"><canvas id="chartScores"></canvas></div>
+      <div class="chart-foot">막대를 누르면 정확한 값이 표시됩니다 · 1~45 전체</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>미출현 회차 vs 평균 주기</span><span class="badge">회귀 분석</span></div>
+      <div class="chart-box"><canvas id="chartGaps"></canvas></div>
+      <div class="chart-foot">막대 = 현재 미출현 회차 · 선 = 번호별 평균 출현 주기</div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span>궁합수 TOP 15 (PMI)</span></div>
+      <div class="table-wrap short"><table id="tableTopPairs"><thead><tr><th>번호 쌍</th><th>동시출현</th><th>PMI</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>마르코프 다음 회차 TOP 12</span></div>
+      <div class="table-wrap short"><table id="tableMarkovTop"><thead><tr><th>#</th><th>번호</th><th>전이확률</th><th>점수</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>OMR 7×7 앙상블 열지도</span><span class="badge">밝을수록 고점수</span></div>
+      <div class="omr" id="omrHeatmap"></div>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card"><div class="card-title"><span>역대 총합 분포</span></div><div class="chart-box-sm"><canvas id="chartSum"></canvas></div></div>
+    <div class="card"><div class="card-title"><span>AC값 분포</span></div><div class="chart-box-sm"><canvas id="chartAc"></canvas></div></div>
+    <div class="card"><div class="card-title"><span>홀짝 비율 분포</span></div><div class="chart-box-sm"><canvas id="chartOe"></canvas></div></div>
+    <div class="card"><div class="card-title"><span>5구간 번호 분포</span></div><div class="chart-box-sm"><canvas id="chartZone"></canvas></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>1~45 전 번호 스코어카드</span>
+      <span class="badge">헤더를 누르면 정렬</span>
+    </div>
+    <div class="table-wrap wide">
+      <table id="tableAllNumbers" class="score-table">
+        <thead><tr>
+          <th data-sort="num">번호</th>
+          <th data-sort="ensemble">앙상블</th>
+          <th data-sort="total_count">총출현</th>
+          <th data-sort="z_score">Z</th>
+          <th data-sort="recent_10">최근10</th>
+          <th data-sort="recent_30">최근30</th>
+          <th data-sort="current_gap">Gap</th>
+          <th data-sort="avg_gap">평균주기</th>
+          <th data-sort="gap_overdue">회귀압력</th>
+          <th data-sort="carry_neighbor">이월/이웃</th>
+          <th data-sort="ema_momentum">EMA</th>
+          <th data-sort="markov">마르코프</th>
+          <th data-sort="cooccurrence">궁합</th>
+          <th data-sort="bayesian">베이지안</th>
+          <th data-sort="ml">ML</th>
+          <th data-sort="nakcheom_zone">낙첨표</th>
+          <th data-sort="regression_cycle">회귀수</th>
+          <th data-sort="nine_palace">9궁도</th>
+          <th data-sort="ending_digit_flow">끝수</th>
+          <th data-sort="three_split">3분할</th>
+          <th data-sort="bonus_link">보너스</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TAB 3 : 백테스트 ============================ -->
+<section id="tab-backtest" class="tab-panel">
+
+  <div class="card">
+    <div class="card-title"><span>🧪 필터 백테스팅</span><span class="badge">역대 전 회차 생존율</span></div>
+    <p class="card-sub">필터는 1등 확률을 바꾸지 않습니다(서로 다른 티켓 수가 확률을 결정). 대신 <b>역대 1등이 이 필터를 통과하는 비율</b>과 <b>탐색 공간이 얼마나 줄어드는지</b>를 보여줍니다. 생존율이 낮을수록 과거 1등 구조에서 멀어진 필터입니다.</p>
+    <div class="filter-grid">
+      <label>총합 최소<input type="number" id="f_sum_min" value="95" min="21" max="255"></label>
+      <label>총합 최대<input type="number" id="f_sum_max" value="180" min="21" max="255"></label>
+      <label>AC 최소<input type="number" id="f_ac_min" value="6" min="0" max="10"></label>
+      <label>최대 연번 쌍<input type="number" id="f_max_consec" value="2" min="0" max="5"></label>
+      <label>동일 끝수 최대<input type="number" id="f_max_ending" value="3" min="1" max="6"></label>
+      <label>5구간 멸구간 최대<input type="number" id="f_max_empty" value="2" min="0" max="4"></label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="f_extreme_oe" checked> 극단 홀짝(6:0, 0:6) 제외</label>
+      <label><input type="checkbox" id="f_extreme_lh" checked> 극단 고저(6:0, 0:6) 제외</label>
+      <label><input type="checkbox" id="f_split3_empty"> 3분할(1~15/16~30/31~45) 전멸 제외</label>
+      <label><input type="checkbox" id="f_hist_5plus" checked> 역대 1등과 5개 이상 일치 제외</label>
+    </div>
+    <div class="chips">
+      <button class="chip-btn" data-preset="balanced">기본 균형</button>
+      <button class="chip-btn" data-preset="history90">역대 1등 90% 구간</button>
+      <button class="chip-btn" data-preset="open">필터 최소</button>
+      <button class="chip-btn" id="btnRunFilterBt">⚡ 백테스팅 실행</button>
+    </div>
+    <div id="filterResult"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span>🔍 내 번호 6개 정밀 검증</span></div>
+      <p class="card-sub">번호 6개를 넣으면 1회~최신회차까지 매주 샀을 때의 등수 이력과 구조 지표를 계산합니다.</p>
+      <div class="row-gap">
+        <input type="text" id="checkComboInput" class="grow" placeholder="예: 3, 12, 19, 27, 34, 42" inputmode="numeric">
+        <button class="btn btn-primary" id="btnCheckCombo">분석</button>
+      </div>
+      <div id="checkComboResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🏆 분석법 워크포워드 채점 · 최적 가중치</span></div>
+      <p class="card-sub">최근 N회차에서 16대 분석법이 다음 회차 당첨번호를 상위 후보 안에 실제로 얼마나 포착했는지 채점하고(t-1 → t), 성적이 좋은 분석법에 가중치를 자동 배치합니다.</p>
+      <div class="row-gap wrap">
+        <select id="optWindow" class="sel">
+          <option value="30">최근 30회</option>
+          <option value="50" selected>최근 50회</option>
+          <option value="100">최근 100회</option>
+          <option value="200">최근 200회</option>
+        </select>
+        <select id="optTopK" class="sel">
+          <option value="15">상위 15개</option>
+          <option value="18" selected>상위 18개</option>
+          <option value="20">상위 20개</option>
+          <option value="24">상위 24개</option>
+        </select>
+        <select id="optObjective" class="sel">
+          <option value="jackpot" selected>6/6·5+ 포착 극대화</option>
+          <option value="avg">평균 적중 극대화</option>
+        </select>
+        <button class="btn btn-gold btn-sm" id="btnRunOpt">실행</button>
+      </div>
+      <div id="optResultArea" class="muted-box">실행하면 16대 분석법 성적표와 최적 가중치가 나옵니다.</div>
+    </div>
+  </div>
+
+  <div class="card highlight">
+    <div class="card-title"><span>⚔️ 전략 비교 백테스팅</span><span class="badge badge-gold">신규</span></div>
+    <p class="card-sub">회차 구간을 정하면 여러 전략이 <b>매 회차 5게임을 실제로 생성</b>하고, 그 회차 당첨번호와 대조해 등수별 적중 횟수·ROI·최대 일치 개수 분포를 비교합니다. 모든 생성은 해당 회차 이전 데이터만 사용합니다(미래 정보 누수 없음).</p>
+    <div class="row-gap wrap">
+      <select id="btRange" class="sel">
+        <option value="30">최근 30회</option>
+        <option value="50" selected>최근 50회</option>
+        <option value="100">최근 100회</option>
+        <option value="200">최근 200회</option>
+        <option value="300">최근 300회</option>
+        <option value="all">전체 (111회~최신, 간이 모드)</option>
+        <option value="custom">직접 입력</option>
+      </select>
+      <span id="btCustomWrap" class="hide">시작 회차 <input type="number" id="btFromRound" class="num" value="1150" min="111" max="1252"></span>
+      <select id="btGames" class="sel">
+        <option value="5" selected>5게임</option>
+        <option value="3">3게임</option>
+        <option value="10">10게임</option>
+      </select>
+      <button class="btn btn-gold btn-sm" id="btnRunBt">⚡ 비교 백테스트 실행</button>
+    </div>
+    <div class="chips" id="btStrategyChips"></div>
+    <div class="progress hide" id="btProgress"><i></i><span>0%</span></div>
+    <div id="btResult" class="muted-box">전략을 고르고 실행하면 결과가 표시됩니다. 50회 기준 약 3~6초 걸립니다.</div>
+  </div>
+</section>
+
+<!-- ============================ TAB 4 : 내 기록 ============================ -->
+<section id="tab-tickets" class="tab-panel">
+  <div class="kpis" id="ticketKpis"></div>
+  <div class="card">
+    <div class="card-title"><span>저장한 구매 기록 · 자동 채점</span><button class="btn btn-sm" id="btnReloadTickets">새로고침</button></div>
+    <div id="ticketsList"></div>
+  </div>
+</section>
+
+<!-- ============================ TAB 5 : 역대 ============================ -->
+<section id="tab-history" class="tab-panel">
+  <div class="card">
+    <div class="card-title">
+      <span>역대 당첨번호 탐색기</span>
+      <div class="row-gap">
+        <input type="number" id="historySearchNum" class="num" placeholder="번호 1~45" min="1" max="45">
+        <button class="btn btn-sm btn-primary" id="btnHistorySearch">검색</button>
+        <button class="btn btn-sm" id="btnHistoryAll">전체</button>
+      </div>
+    </div>
+    <div class="table-wrap tall">
+      <table id="tableDraws">
+        <thead><tr><th>회차</th><th>추첨일</th><th>당첨번호</th><th>보너스</th><th>1등 인원</th><th>1등 당첨금</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager" id="drawsPagination"></div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal hide" id="modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle">번호</div>
+    <textarea id="modalText" readonly rows="8"></textarea>
+    <div class="row-gap end">
+      <button class="btn btn-sm" id="modalClose">닫기</button>
+      <button class="btn btn-sm btn-primary" id="modalCopy">복사</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
